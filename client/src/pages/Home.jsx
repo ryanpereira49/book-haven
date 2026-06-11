@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo, useCallback, lazy, Suspense } from "react";
 import BookElement from "../components/BookElement";
-import HeroSection from "../components/HeroSection";
 import { UserContext } from "../context/userContext";
 import { useContext } from "react";
 import axios from "axios";
 import Pagination from "../components/Pagination";
 import { motion } from "framer-motion";
 import { BookOpen, Sparkles, TrendingUp } from "lucide-react";
+
+const HeroSection = lazy(() => import("../components/HeroSection"));
 
 export default function Home() {
   const [data, setData] = useState(null);
@@ -31,16 +32,16 @@ export default function Home() {
     };
 
     fetchData();
-  }, [cart]);
+  }, []);
 
   useEffect(() => {
     const fetchCart = async () => {
       if (user) {
         try {
-          const response = await axios.post("/api/cart/fetch", { username: user.username });
+          const response = await axios.post("/api/cart/fetch");
           setCart(response.data);
         } catch (error) {
-          console.log(error);
+          console.error(error);
         }
       }
     };
@@ -48,22 +49,25 @@ export default function Home() {
     fetchCart();
   }, [user]);
 
-  const isInCart = (isbn) => {
-    if (user && cart) {
-      return cart.some(item => item.product === isbn);
-    }
-  };
+  const cartSet = useMemo(() => {
+    if (!cart) return new Set();
+    return new Set(cart.map(item => item.product));
+  }, [cart]);
 
-  const handleAddToCart = async () => {
+  const isInCart = useCallback((isbn) => {
+    return cartSet.has(isbn);
+  }, [cartSet]);
+
+  const handleAddToCart = useCallback(async () => {
     if (user) {
       try {
-        const response = await axios.post("/api/cart/fetch", { username: user.username });
+        const response = await axios.post("/api/cart/fetch");
         setCart(response.data);
       } catch (error) {
-        console.log(error);
+        console.error(error);
       }
     }
-  };
+  }, [user]);
 
   useEffect(() => {
     const updatePostsPerPage = () => {
@@ -119,8 +123,14 @@ export default function Home() {
 
   return (
     <div className="bg-surface-900 min-h-screen">
-      {/* Hero Section */}
-      <HeroSection />
+      {/* Hero Section - lazy loaded */}
+      <Suspense fallback={
+        <div className="h-screen bg-surface-900 flex items-center justify-center">
+          <div className="w-10 h-10 border-2 border-gold-500 border-t-transparent rounded-full animate-spin" />
+        </div>
+      }>
+        <HeroSection />
+      </Suspense>
 
       {/* Books Section */}
       <section id="books-section" className="relative px-4 md:px-8 lg:px-16 py-16 md:py-24">
@@ -185,7 +195,7 @@ export default function Home() {
                 author={book.author}
                 price={book.price}
                 isbn={book.isbn_13}
-                inCart={user ? isInCart(book.isbn_13) : false}
+                inCart={isInCart(book.isbn_13)}
                 onAddToCart={handleAddToCart}
               />
             </motion.div>

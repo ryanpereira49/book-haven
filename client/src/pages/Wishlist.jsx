@@ -20,7 +20,7 @@ export default function Wishlist() {
     if (user) {
       const fetchData = async () => {
         try {
-          const response = await axios.post("/api/wishlist/load", { username: user.username });
+          const response = await axios.post("/api/wishlist/load");
           setData(response.data);
           setLoading(false);
         } catch (error) {
@@ -38,11 +38,11 @@ export default function Wishlist() {
 
   async function handleRemove(product) {
     try {
-      const response = await axios.post("/api/wishlist/remove", { username: user.username, product: product });
+      const response = await axios.post("/api/wishlist/remove", { product });
       setData(response.data);
-      toast.error("Removed from wishlist");
+      toast.success("Removed from wishlist");
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   }
 
@@ -64,6 +64,9 @@ export default function Wishlist() {
           <Heart className="w-12 h-12 text-cream-300/30 mx-auto mb-4" />
           <p className="text-cream-100 text-lg font-serif">Please sign in</p>
           <p className="text-cream-300/50 mt-2 text-sm">Log in to view your wishlist</p>
+          <button onClick={() => navigate('/login')} className="btn-gold mt-4 px-6 py-2">
+            Sign In
+          </button>
         </div>
       </div>
     );
@@ -111,6 +114,9 @@ export default function Wishlist() {
                 className="w-16 h-22 object-cover rounded-lg shadow-lg flex-shrink-0"
                 src={import.meta.env.VITE_APP_DOMAIN + book.image_sm}
                 alt={book.title}
+                width="64"
+                height="88"
+                loading="lazy"
               />
 
               {/* Info */}

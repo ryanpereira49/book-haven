@@ -122,7 +122,7 @@ export default function About() {
             </PerspectiveCard>
           </motion.div>
 
-          {/* Meet the Creator */}
+          {/* Meet the Creators */}
           <motion.div
             custom={2}
             initial="hidden"
@@ -136,34 +136,68 @@ export default function About() {
                   <Users className="text-gold-500" size={24} />
                 </div>
                 <h2 className="text-xl md:text-2xl font-serif text-cream-50">
-                  Meet the Creator
+                  Meet the Creators
                 </h2>
               </div>
-              <div className="space-y-3 text-cream-300">
-                <p className="text-cream-100 font-medium text-lg">
-                  {import.meta.env.VITE_APP_NAME}
-                </p>
-                <p className="flex items-center gap-2">
-                  <Mail size={16} className="text-gold-500/70" />
-                  {import.meta.env.VITE_APP_EMAIL}
-                </p>
-                <p className="flex items-center gap-2">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    className="w-4 h-4 text-gold-500/70"
-                  >
-                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-                  </svg>
-                  <a
-                    href={import.meta.env.VITE_APP_LINKEDIN}
-                    className="text-gold-500 hover:text-gold-400 transition-colors gold-underline"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    ryan-pereira49
-                  </a>
-                </p>
+              <div className="space-y-5">
+                {/* Creator 1 */}
+                <div className="space-y-2 text-cream-300">
+                  <p className="text-cream-100 font-medium text-lg">
+                    {import.meta.env.VITE_APP_NAME}
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <Mail size={16} className="text-gold-500/70" />
+                    {import.meta.env.VITE_APP_EMAIL}
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="w-4 h-4 text-gold-500/70"
+                    >
+                      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                    </svg>
+                    <a
+                      href={import.meta.env.VITE_APP_LINKEDIN}
+                      className="text-gold-500 hover:text-gold-400 transition-colors gold-underline"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      ryan-pereira49
+                    </a>
+                  </p>
+                </div>
+
+                {/* Divider */}
+                <div className="border-t border-cream-300/10" />
+
+                {/* Creator 2 */}
+                <div className="space-y-2 text-cream-300">
+                  <p className="text-cream-100 font-medium text-lg">
+                    Lebron Pereira
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <Mail size={16} className="text-gold-500/70" />
+                    lebronpereira@example.com
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="w-4 h-4 text-gold-500/70"
+                    >
+                      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                    </svg>
+                    <a
+                      href="https://www.linkedin.com/in/lebron-pereira-707079350/"
+                      className="text-gold-500 hover:text-gold-400 transition-colors gold-underline"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      lebron-pereira
+                    </a>
+                  </p>
+                </div>
               </div>
             </PerspectiveCard>
           </motion.div>

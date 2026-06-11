@@ -1,22 +1,13 @@
-const express = require('express')
-const router = express.Router()
-const cors = require('cors')
-const dotenv = require("dotenv").config();
-const {fetch, loadCart, add, remove, increment, decrement} = require('../controllers/cartControllers')
+const express = require('express');
+const router = express.Router();
+const { fetch, loadCart, add, remove, increment, decrement } = require('../controllers/cartControllers');
+const { authenticate } = require('../middleware/auth');
 
-//Middleware
-router.use(
-    cors({
-        credentials: true,
-        origin: process.env.DOMAIN
-    })
-)
+router.post('/fetch', authenticate, fetch);
+router.post('/load', authenticate, loadCart);
+router.post('/add', authenticate, add);
+router.post('/remove', authenticate, remove);
+router.post('/increment', authenticate, increment);
+router.post('/decrement', authenticate, decrement);
 
-router.post('/fetch', fetch)
-router.post('/load',loadCart)
-router.post('/add',add)
-router.post('/remove',remove)
-router.post('/increment',increment)
-router.post('/decrement',decrement)
-
-module.exports = router
+module.exports = router;

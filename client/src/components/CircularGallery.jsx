@@ -129,6 +129,8 @@ export default function CircularGallery({ items = [], onItemClick }) {
                     alt={item.title}
                     className="w-full aspect-[2/3] object-cover pointer-events-none"
                     loading="lazy"
+                    width="180"
+                    height="270"
                   />
                   {isFront && (
                     <div className="absolute inset-0 bg-gradient-to-t from-surface-900/80 via-transparent to-transparent" />

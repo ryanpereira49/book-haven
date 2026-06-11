@@ -61,7 +61,7 @@ export default function Login() {
         setTimeout(() => navigate('/'), 800);
       }
     } catch (error) {
-      console.log(error);
+      toast.error('Login failed. Please try again.');
     }
   }
 

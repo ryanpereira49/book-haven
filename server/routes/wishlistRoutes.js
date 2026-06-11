@@ -1,20 +1,10 @@
-const express = require('express')
-const router = express.Router()
-const cors = require('cors')
-const {get, add, remove, remove_min, load} = require('../controllers/wishlistControllers')
+const express = require('express');
+const router = express.Router();
+const { add, remove, load } = require('../controllers/wishlistControllers');
+const { authenticate } = require('../middleware/auth');
 
-//Middleware
-router.use(
-    cors({
-        credentials: true,
-        origin: process.env.DOMAIN
-    })
-)
+router.post('/add', authenticate, add);
+router.post('/remove', authenticate, remove);
+router.post('/load', authenticate, load);
 
-router.post('/get',get)
-router.post('/add',add)
-router.post('/remove',remove)
-router.post('/remove_min',remove_min)
-router.post('/load',load)
-
-module.exports = router
+module.exports = router;

@@ -1,28 +1,21 @@
 const Message = require("../models/Message");
 
-const contact = async(req, res) => {
-    const {name, email, message} = req.body
+const contact = async (req, res) => {
+  const { name, email, message } = req.body;
 
-    if(name == "" || email == "" || message =="" ){
-        res.json({"error": "Fields cannot be empty"})
-    }
+  if (!name || !email || !message) {
+    return res.status(400).json({ error: "Fields cannot be empty" });
+  }
 
-    try {
-        const user = await Message.create({
-          name: name,
-          email: email,
-          message: message,
-        });
-        if(user){
-            res.json({success:"Saved"})
-        }
-    }catch(error){
-        console.log(error)
-    }
-    
-  };
+  try {
+    await Message.create({ name, email, message });
+    res.status(201).json({ success: "Saved" });
+  } catch (error) {
+    console.error('[Message] Contact error:', error.message);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
 
-  module.exports = {
-    contact
-  };
-  
+module.exports = {
+  contact
+};

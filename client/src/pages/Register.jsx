@@ -64,7 +64,7 @@ export default function Register() {
           setTimeout(() => navigate('/'), 800);
         }
       } catch (error) {
-        console.log(error);
+        toast.error('Registration failed. Please try again.');
       }
     } else {
       toast.error("Password doesn't match!");

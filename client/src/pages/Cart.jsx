@@ -1,5 +1,6 @@
-import React from "react";
-import { useState, useEffect, useContext, useRef } from "react";
+import React, { useMemo } from "react";
+import { useState, useEffect, useContext } from "react";
+import { useNavigate } from "react-router-dom";
 import { UserContext } from "../context/userContext";
 import axios from "axios";
 import { motion } from "framer-motion";
@@ -7,10 +8,15 @@ import { Plus, Minus, X, ShoppingBag, Tag, Truck, Receipt, CreditCard } from "lu
 
 export default function Cart() {
   const { user, loading: userLoading } = useContext(UserContext);
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  let total = useRef(0);
+
+  const total = useMemo(() => {
+    if (!data) return 0;
+    return data.reduce((sum, book) => sum + book.price * book.quantity, 0);
+  }, [data]);
 
   useEffect(() => {
     if (userLoading) return;
@@ -18,10 +24,9 @@ export default function Cart() {
     if (user) {
       const fetchData = async () => {
         try {
-          const response = await axios.post("/api/cart/load", { username: user.username });
+          const response = await axios.post("/api/cart/load");
           setData(response.data);
           setLoading(false);
-          total.current = 0;
         } catch (error) {
           setError(error);
           setLoading(false);
@@ -37,26 +42,20 @@ export default function Cart() {
 
   async function handleIncrement(product) {
     try {
-      const response = await axios.post("/api/cart/increment", { username: user.username, product: product });
+      const response = await axios.post("/api/cart/increment", { product });
       setData(response.data);
-      total.current = 0;
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   }
 
   async function handleDecrement(product) {
     try {
-      const response = await axios.post("/api/cart/decrement", { username: user.username, product: product });
+      const response = await axios.post("/api/cart/decrement", { product });
       setData(response.data);
-      total.current = 0;
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
-  }
-
-  function calculateTotal(price, quantity) {
-    total.current = total.current + price * quantity;
   }
 
   if (loading || userLoading) {
@@ -77,6 +76,9 @@ export default function Cart() {
           <ShoppingBag className="w-12 h-12 text-cream-300/30 mx-auto mb-4" />
           <p className="text-cream-100 text-lg font-serif">Please sign in</p>
           <p className="text-cream-300/50 mt-2 text-sm">Log in to view your cart</p>
+          <button onClick={() => navigate('/login')} className="btn-gold mt-4 px-6 py-2">
+            Sign In
+          </button>
         </div>
       </div>
     );
@@ -112,7 +114,6 @@ export default function Cart() {
           {/* Cart Items */}
           <div className="flex-1 space-y-4">
             {data.map((book, index) => {
-              calculateTotal(book.price, book.quantity);
               return (
                 <motion.div
                   key={book.isbn_13}
@@ -126,6 +127,9 @@ export default function Cart() {
                     className="w-16 h-20 object-cover rounded-lg shadow-lg flex-shrink-0"
                     src={import.meta.env.VITE_APP_DOMAIN + book.image_sm}
                     alt={book.title}
+                    width="64"
+                    height="80"
+                    loading="lazy"
                   />
 
                   {/* Info */}
@@ -182,26 +186,26 @@ export default function Cart() {
                   <span className="text-cream-300/60 flex items-center gap-2">
                     <Receipt className="w-3.5 h-3.5" /> Subtotal
                   </span>
-                  <span className="text-cream-100">${total.current.toFixed(2)}</span>
+                  <span className="text-cream-100">${total.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-cream-300/60 flex items-center gap-2">
                     <Receipt className="w-3.5 h-3.5" /> Tax (13%)
                   </span>
-                  <span className="text-cream-100">${(total.current * 0.13).toFixed(2)}</span>
+                  <span className="text-cream-100">${(total * 0.13).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-cream-300/60 flex items-center gap-2">
                     <Truck className="w-3.5 h-3.5" /> Shipping
                   </span>
-                  <span className="text-cream-100">${(total.current * 0.05).toFixed(2)}</span>
+                  <span className="text-cream-100">${(total * 0.05).toFixed(2)}</span>
                 </div>
 
                 <div className="border-t border-cream-300/10 pt-3 mt-3">
                   <div className="flex justify-between">
                     <span className="text-cream-100 font-semibold text-base">Total</span>
                     <span className="text-gold-500 font-bold text-lg">
-                      ${(total.current + total.current * 0.13 + total.current * 0.05).toFixed(2)}
+                      ${(total + total * 0.13 + total * 0.05).toFixed(2)}
                     </span>
                   </div>
                 </div>

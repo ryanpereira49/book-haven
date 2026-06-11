@@ -1,12 +1,11 @@
-import React, { useRef } from "react";
+import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { UserContext } from "../context/userContext";
-import { useContext } from "react";
 import axios from "axios";
 import CircularGallery from "../components/CircularGallery";
 import toast from "react-hot-toast";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   ShoppingCart,
   Heart,
@@ -30,7 +29,7 @@ export default function Details() {
   const [error, setError] = useState(null);
   const [recom, setRecom] = useState(null);
   const [inCart, setInCart] = useState(false);
-  const [InWishlist, SetInWishlist] = useState(false);
+  const [inWishlist, setInWishlist] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
@@ -38,6 +37,11 @@ export default function Details() {
   }, [state]);
 
   useEffect(() => {
+    if (!state) {
+      navigate('/');
+      return;
+    }
+
     const fetchData = async () => {
       try {
         const response = await axios.post("/api/book/details", { isbn: state });
@@ -50,17 +54,17 @@ export default function Details() {
     };
 
     fetchData();
-  }, [state]);
+  }, [state, navigate]);
 
   useEffect(() => {
     const fetchCart = async () => {
       if (user) {
         try {
-          const response = await axios.post("/api/cart/fetch", { username: user.username });
+          const response = await axios.post("/api/cart/fetch");
           const cartData = response.data;
           setInCart(cartData.some((item) => item.product === state));
         } catch (error) {
-          console.log(error);
+          console.error(error);
         }
       }
     };
@@ -74,11 +78,11 @@ export default function Details() {
     const fetchWishlist = async () => {
       if (user) {
         try {
-          const response = await axios.post("/api/wishlist/get", { username: user.username });
+          const response = await axios.post("/api/wishlist/load");
           const wishlistData = response.data;
-          SetInWishlist(wishlistData.some((item) => item === state));
+          setInWishlist(wishlistData.some((item) => item === state));
         } catch (error) {
-          console.log(error);
+          console.error(error);
         }
       }
     };
@@ -108,49 +112,53 @@ export default function Details() {
 
   async function AddToCart(product) {
     try {
-      const response = await axios.post("/api/cart/add", { username: user.username, product: product });
+      const response = await axios.post("/api/cart/add", { product });
       if (response.data.success) {
         toast.success(response.data.success);
         setInCart(true);
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      toast.error('Failed to add to cart');
     }
   }
 
   async function RemoveFromCart(product) {
     try {
-      const response = await axios.post("/api/cart/remove", { username: user.username, product: product });
+      const response = await axios.post("/api/cart/remove", { product });
       if (response.data.success) {
-        toast.error(response.data.success);
+        toast.success(response.data.success);
         setInCart(false);
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      toast.error('Failed to remove from cart');
     }
   }
 
   async function AddToWishlist(product) {
     try {
-      const response = await axios.post("/api/wishlist/add", { username: user.username, product: product });
+      const response = await axios.post("/api/wishlist/add", { product });
       if (response.data.success) {
         toast.success(response.data.success);
-        SetInWishlist(true);
+        setInWishlist(true);
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      toast.error('Failed to add to wishlist');
     }
   }
 
   async function RemoveFromWishlist(product) {
     try {
-      const response = await axios.post("/api/wishlist/remove_min", { username: user.username, product: product });
+      const response = await axios.post("/api/wishlist/remove", { product });
       if (response.data.success) {
-        toast.error(response.data.success);
-        SetInWishlist(false);
+        toast.success(response.data.success);
+        setInWishlist(false);
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      toast.error('Failed to remove from wishlist');
     }
   }
 
@@ -171,6 +179,9 @@ export default function Details() {
         <div className="glass-strong p-8 rounded-2xl text-center">
           <p className="text-red-400 text-lg">Something went wrong</p>
           <p className="text-cream-300 mt-2">{error.message}</p>
+          <button onClick={() => navigate('/')} className="btn-gold mt-4 px-6 py-2">
+            Go Home
+          </button>
         </div>
       </div>
     );
@@ -221,6 +232,9 @@ export default function Details() {
                   className="w-64 md:w-80 rounded-r-lg shadow-2xl"
                   src={import.meta.env.VITE_APP_DOMAIN + data.image_sm}
                   alt={data.title + " cover"}
+                  width="320"
+                  height="480"
+                  loading="lazy"
                   style={{
                     boxShadow: '8px 8px 30px rgba(0,0,0,0.5), -2px -2px 10px rgba(212,175,55,0.05)',
                   }}
@@ -284,7 +298,7 @@ export default function Details() {
                   Add to Cart
                 </button>
               )}
-              {InWishlist ? (
+              {inWishlist ? (
                 <button
                   className="btn-outline-gold flex items-center justify-center gap-2 border-red-400/40 text-red-400 hover:bg-red-400/10"
                   onClick={() => RemoveFromWishlist(data.isbn_13)}

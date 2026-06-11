@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, memo } from "react";
 import { useNavigate } from "react-router-dom";
 import { UserContext } from "../context/userContext";
 import toast from "react-hot-toast";
@@ -6,31 +6,33 @@ import axios from "axios";
 import { motion } from "framer-motion";
 import './Book3D.css';
 
-export default function BookElement({ image, name, author, price, isbn, inCart, onAddToCart }) {
+const BookElement = memo(function BookElement({ image, name, author, price, isbn, inCart, onAddToCart }) {
   const navigate = useNavigate();
   const { user, loading: userLoading } = useContext(UserContext);
 
   async function AddToCart(product) {
     try {
-      const response = await axios.post("api/cart/add", { username: user.username, product: product });
+      const response = await axios.post("/api/cart/add", { product });
       if (response.data.success) {
         toast.success(response.data.success);
         onAddToCart();
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      toast.error('Failed to add to cart');
     }
   }
 
   async function RemoveFromCart(product) {
     try {
-      const response = await axios.post("api/cart/remove", { username: user.username, product: product });
+      const response = await axios.post("/api/cart/remove", { product });
       if (response.data.success) {
-        toast.error(response.data.success);
+        toast.success(response.data.success);
         onAddToCart();
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      toast.error('Failed to remove from cart');
     }
   }
 
@@ -60,6 +62,8 @@ export default function BookElement({ image, name, author, price, isbn, inCart, 
               alt={name + " cover"}
               className="w-full aspect-[2/3] object-cover"
               loading="lazy"
+              width="200"
+              height="300"
             />
           </div>
           <div className="book-3d-overlay">
@@ -119,4 +123,6 @@ export default function BookElement({ image, name, author, price, isbn, inCart, 
       </div>
     </motion.div>
   );
-}
+});
+
+export default BookElement;

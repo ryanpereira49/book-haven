@@ -6,6 +6,7 @@ export const UserContext = createContext({});
 export function UserContextProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     axios
@@ -15,6 +16,7 @@ export function UserContextProvider({ children }) {
       })
       .catch((error) => {
         console.error("Error fetching user profile:", error);
+        setError(error);
       })
       .finally(() => {
         setLoading(false);
@@ -22,7 +24,7 @@ export function UserContextProvider({ children }) {
   }, []);
 
   return (
-    <UserContext.Provider value={{ user, setUser, loading }}>
+    <UserContext.Provider value={{ user, setUser, loading, error }}>
       {children}
     </UserContext.Provider>
   );

@@ -1,70 +1,54 @@
 const User = require("../models/User");
 const Book = require("../models/Book");
 
-const get = async (req, res) => {
-  const { username } = req.body;
+const add = async (req, res) => {
+  const { product } = req.body;
+  if (!product) {
+    return res.status(400).json({ error: "Product ISBN is required" });
+  }
+
   try {
-    const user = await User.findOne({ username });
-    if (!user) return res.status(404).send("User not found");
-    res.json(user.wishlist);
+    const user = await User.findOneAndUpdate(
+      { _id: req.user.id },
+      { $addToSet: { wishlist: product } },
+      { new: true }
+    );
+    if (!user) return res.status(404).json({ error: "User not found" });
+    res.json({ success: "Added to wishlist" });
   } catch (error) {
-    res.status(500).send(error);
+    console.error('[Wishlist] Add error:', error.message);
+    res.status(500).json({ error: 'Internal server error' });
   }
 };
 
-const add = async (req, res) => {
-    const { username, product } = req.body;
-    try {
-      const user = await User.findOneAndUpdate(
-        { username },
-        { $addToSet: { wishlist: product } },  // $addToSet prevents duplicates
-        { new: true }  // returns the updated document
-      );
-      if (!user) return res.status(404).send("User not found");
-      res.json({"success":"Added to wishlist"});
-    } catch (error) {
-      res.status(500).send(error);
-    }
-  };
-  
-  const remove = async (req, res) => {
-    const { username, product } = req.body;
-    try {
-      const user = await User.findOneAndUpdate(
-        { username },
-        { $pull: { wishlist: product } },  // $pull removes the item from the array
-        { new: true }
-      );
-      if (!user) return res.status(404).send("User not found");
-      const books = await Book.find({
-        isbn_13: { $in: user.wishlist }
-      });
-      res.json(books);
-    } catch (error) {
-      res.status(500).send(error);
-    }
-  };
+const remove = async (req, res) => {
+  const { product } = req.body;
+  if (!product) {
+    return res.status(400).json({ error: "Product ISBN is required" });
+  }
 
-  const remove_min = async (req, res) => {
-    const { username, product } = req.body;
-    try {
-      const user = await User.findOneAndUpdate(
-        { username },
-        { $pull: { wishlist: product } },  // $pull removes the item from the array
-        { new: true }
-      );
-      if (!user) return res.status(404).send("User not found");
-      res.json({"success":"Removed from wishlist"});
-    } catch (error) {
-      res.status(500).send(error);
-    }
-  };
+  try {
+    const user = await User.findOneAndUpdate(
+      { _id: req.user.id },
+      { $pull: { wishlist: product } },
+      { new: true }
+    );
+    if (!user) return res.status(404).json({ error: "User not found" });
+
+    const books = await Book.find({
+      isbn_13: { $in: user.wishlist }
+    });
+    res.json(books);
+  } catch (error) {
+    console.error('[Wishlist] Remove error:', error.message);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
 
 const load = async (req, res) => {
-  const { username } = req.body;
   try {
-    const user = await User.findOne({ username });
-    if (!user) return res.status(404).send("User not found");
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ error: "User not found" });
 
     const books = await Book.find({
       isbn_13: { $in: user.wishlist }
@@ -72,14 +56,13 @@ const load = async (req, res) => {
 
     res.json(books);
   } catch (error) {
-    res.status(500).send(error);
+    console.error('[Wishlist] Load error:', error.message);
+    res.status(500).json({ error: 'Internal server error' });
   }
 };
 
 module.exports = {
-  get,
   add,
   remove,
-  remove_min,
   load
 };

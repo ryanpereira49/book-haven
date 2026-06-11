@@ -1,51 +1,54 @@
 const BookMini = require("../models/BookMini");
 const Book = require("../models/Book");
-const fs = require('fs');
 
-// Returns all books list
-const books = async(req, res) => {
-    const books = await BookMini.find({})
-    res.json(books)
-  };
+const books = async (req, res) => {
+  try {
+    const books = await BookMini.find({});
+    res.json(books);
+  } catch (error) {
+    console.error('[Book] List error:', error.message);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
 
-// Return details of books based on ISBN recieved
-// IN  - ISBN_13
-// OUT - BOOK DETAILS
-const details = async(req,res) => {
-
-  const {isbn} = req.body
+const details = async (req, res) => {
+  const { isbn } = req.body;
+  if (!isbn) {
+    return res.status(400).json({ error: "ISBN is required" });
+  }
 
   try {
     const book = await Book.findOne({ isbn_13: isbn });
     if (!book) {
-      return res.status(404).send("Book not found");
+      return res.status(404).json({ error: "Book not found" });
     }
     res.status(200).json(book);
-  } catch (err) {
-    res.status(500).send("Server error");
+  } catch (error) {
+    console.error('[Book] Details error:', error.message);
+    res.status(500).json({ error: 'Internal server error' });
   }
-  
-}
+};
 
-// Return a list of books randomly based on the category recieved 
-// IN  - category, isbn
-// OUT - few random books
-const recommendation = async(req,res) => {
-  const {category, isbn} = req.body
+const recommendation = async (req, res) => {
+  const { category, isbn } = req.body;
+  if (!category || !isbn) {
+    return res.status(400).json({ error: "Category and ISBN are required" });
+  }
 
-  try{
+  try {
     const book = await BookMini.aggregate([
-      { $match: { category: category, isbn_13: { $ne: isbn } } }, // Match books with the same category but different ISBN
-      { $sample: { size: 6 } } // Randomly select n books
+      { $match: { category, isbn_13: { $ne: isbn } } },
+      { $sample: { size: 6 } }
     ]);
-    res.json(book)
-  }catch(error){
-    res.status(404).send("Book not found");
+    res.json(book);
+  } catch (error) {
+    console.error('[Book] Recommendation error:', error.message);
+    res.status(500).json({ error: 'Internal server error' });
   }
-}
+};
 
-  module.exports = {
-    books,
-    details,
-    recommendation
-  } 
+module.exports = {
+  books,
+  details,
+  recommendation
+};
